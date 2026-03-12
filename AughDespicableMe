@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alamat ng Pinya · Artwork Background</title>
+
+<style>
+body{
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#ffe066,#6bcf63);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+overflow:hidden;
+}
+
+/* ===== LOADING SCREEN – now with your artwork as background ===== */
+#loader{
+position:fixed;
+width:100%;
+height:100%;
+background-image: url('images/artwork.png');  /* ← your artwork */
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:999;
+}
+
+/* semi‑transparent overlay to make text pop (adjust opacity as needed) */
+#loader::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background-color: rgba(255, 255, 255, 0.0); /* 0.2 = very light, increase for darker overlay */
+  z-index: 1;
+}
+
+/* content sits above the overlay */
+.loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255,255,255,0.3);
+  padding: 30px 40px;
+  border-radius: 40px;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  z-index: 2;
+}
+
+.spinner{
+font-size:80px;
+animation:spin 1.5s linear infinite;
+margin: 10px 0;
+}
+
+@keyframes spin{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+.loader-text {
+  font-size: 20px;
+  color: #2e4d2e;
+  font-weight: bold;
+  margin-top: 10px;
+  text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
+}
+
+/* ---------- rest of your styles (monkeys, quiz box, etc.) – unchanged ---------- */
+.pineapple-bg{
+position:fixed;
+width:100%;
+height:100%;
+z-index:-1;
+overflow:hidden;
+pointer-events: none;
+}
+
+.pineapple-bg span{
+position:absolute;
+font-size:40px;
+animation:float 12s linear infinite;
+}
+
+.pineapple-bg span:nth-child(1){left:10%;animation-delay:0s;}
+.pineapple-bg span:nth-child(2){left:25%;animation-delay:2s;}
+.pineapple-bg span:nth-child(3){left:40%;animation-delay:4s;}
+.pineapple-bg span:nth-child(4){left:60%;animation-delay:1s;}
+.pineapple-bg span:nth-child(5){left:75%;animation-delay:3s;}
+.pineapple-bg span:nth-child(6){left:90%;animation-delay:5s;}
+
+@keyframes float{
+0%{transform:translateY(100vh) rotate(0deg);opacity:0;}
+10%{opacity:1;}
+100%{transform:translateY(-10vh) rotate(360deg);opacity:0;}
+}
+
+.monkey-bg{
+position:fixed;
+width:100%;
+height:100%;
+z-index:-1;
+overflow:hidden;
+pointer-events: none;
+top:0;
+}
+
+.monkey-bg span{
+position:absolute;
+font-size:48px;
+white-space: nowrap;
+animation:monkeyHang 14s ease-in-out infinite;
+opacity:0;
+filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+}
+
+.monkey-bg span:nth-child(1){left:3%; animation-delay:0s;}
+.monkey-bg span:nth-child(2){left:15%; animation-delay:2.2s;}
+.monkey-bg span:nth-child(3){left:28%; animation-delay:4.5s;}
+.monkey-bg span:nth-child(4){left:50%; animation-delay:1.3s;}
+.monkey-bg span:nth-child(5){left:68%; animation-delay:3.8s;}
+.monkey-bg span:nth-child(6){left:82%; animation-delay:5.1s;}
+.monkey-bg span:nth-child(7){left:92%; animation-delay:2.9s;}
+
+@keyframes monkeyHang{
+  0%{ transform: translateY(0) rotate(-8deg); opacity:0; }
+  5%{ opacity:1; }
+  10%{ transform: translateY(0) rotate(8deg); }
+  20%{ transform: translateY(0) rotate(-8deg); }
+  30%{ transform: translateY(0) rotate(6deg); }
+  40%{ transform: translateY(0) rotate(-6deg); }
+  50%{ transform: translateY(0) rotate(0deg); }
+  65%{ transform: translateY(-30vh) rotate(5deg); opacity:0.9; }
+  100%{ transform: translateY(-120vh) rotate(15deg); opacity:0; }
+}
+
+.quiz-container{
+background:white;
+width:550px;
+padding:35px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+text-align:center;
+position:relative;
+}
+
+.progress-bar{
+height:10px;
+background:#ddd;
+border-radius:10px;
+margin-bottom:20px;
+overflow:hidden;
+}
+.progress{
+height:100%;
+background:#2e8b57;
+width:0%;
+transition:0.4s;
+}
+.question{
+font-size:22px;
+margin-bottom:20px;
+color:#2e8b57;
+}
+#timer{
+font-size:18px;
+margin-bottom:15px;
+color:#333;
+}
+.option{
+display:block;
+margin:10px 0;
+padding:14px;
+border-radius:10px;
+color:white;
+font-weight:bold;
+cursor:pointer;
+transition:0.2s;
+}
+.option:hover{
+transform:scale(1.03);
+}
+.red{background:#ff4d4d;}
+.blue{background:#4da6ff;}
+.green{background:#5cd65c;}
+.yellow{background:#ffcc00;color:black;}
+
+.slide{
+display:none;
+animation:fade 0.4s;
+}
+.slide.active{
+display:block;
+}
+@keyframes fade{
+from{opacity:0;transform:translateX(20px);}
+to{opacity:1;transform:translateX(0);}
+}
+
+.menu, .options-panel {
+display: none;
+padding: 10px 0;
+}
+.menu h2, .options-panel h2 {
+color: #2e8b57;
+margin-bottom: 30px;
+font-size: 28px;
+}
+.menu-btn, .options-btn {
+display: block;
+width: 80%;
+margin: 18px auto;
+padding: 14px 20px;
+background: #2e8b57;
+color: white;
+border: none;
+border-radius: 40px;
+font-size: 20px;
+font-weight: bold;
+cursor: pointer;
+transition: 0.2s;
+box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+border: 2px solid #1e6b3f;
+}
+.menu-btn:hover, .options-btn:hover {
+transform: scale(1.06);
+background: #3cb371;
+}
+
+.volume-slider {
+  margin: 30px auto;
+  width: 80%;
+}
+.volume-slider label {
+  font-size: 18px;
+  color: #2e8b57;
+  display: block;
+  margin-bottom: 10px;
+}
+.volume-slider input {
+  width: 100%;
+  height: 8px;
+  border-radius: 5px;
+  background: #d3d3d3;
+  outline: none;
+  -webkit-appearance: none;
+}
+.volume-slider input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #2e8b57;
+  cursor: pointer;
+}
+
+#result{
+font-size:24px;
+color:#2e8b57;
+}
+#result button {
+margin-top: 25px;
+padding: 12px 30px;
+background: #ffaa33;
+color: #2e8b57;
+font-weight: bold;
+border: none;
+border-radius: 30px;
+font-size: 18px;
+cursor: pointer;
+border: 2px solid #e68a00;
+}
+#result button:hover {
+background: #ffb84d;
+}
+
+.quiz-container .progress-bar,
+#timer,
+#slides,
+#result {
+display: none;
+}
+
+#muteToggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(255,255,255,0.6);
+  border: none;
+  font-size: 24px;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+#muteToggle:hover {
+  background: rgba(255,255,255,0.9);
+}
+</style>
+</head>
+<body>
+
+<button id="muteToggle">🔊</button>
+
+<!-- LOADING SCREEN – artwork as background (no <img> tag) -->
+<div id="loader">
+  <div class="loader-content">
+    <div class="spinner">🍍</div>
+    <div class="loader-text">Loading Quiz...</div>
+  </div>
+</div>
+
+<!-- background animations (pineapples & monkeys) -->
+<div class="pineapple-bg">
+<span>🍍</span><span>🍍</span><span>🍍</span><span>🍍</span><span>🍍</span><span>🍍</span>
+</div>
+<div class="monkey-bg">
+<span>🌿🐒</span><span>🌿🐒</span><span>🌿🐒</span><span>🌿🐒</span><span>🌿🐒</span><span>🌿🐒</span><span>🌿🐒</span>
+</div>
+
+<div class="quiz-container">
+<div class="progress-bar"><div class="progress" id="progress"></div></div>
+<div id="timer">Time: 10</div>
+
+<!-- MAIN MENU -->
+<div id="menu" class="menu">
+<h2>🍍 Alamat ng Pinya 🍍</h2>
+<button class="menu-btn" onclick="playSfx('click'); startNewGame()">▶ START</button>
+<button class="menu-btn" onclick="playSfx('click'); showOptionsPanel()">⚙ OPTIONS</button>
+<button class="menu-btn" onclick="playSfx('click'); quitGame()">✖ QUIT</button>
+</div>
+
+<!-- OPTIONS PANEL -->
+<div id="optionsPanel" class="options-panel">
+<h2>⚙ OPTIONS</h2>
+<div class="volume-slider">
+  <label for="musicVolume">🎵 Music volume</label>
+  <input type="range" id="musicVolume" min="0" max="100" value="70" oninput="setMusicVolume(this.value)">
+</div>
+<button class="options-btn" onclick="playSfx('click'); hideOptionsPanel()">🔙 BACK</button>
+</div>
+
+<div id="slides"></div>
+<div id="result"></div>
+</div>
+
+<!-- AUDIO ELEMENTS (same paths) -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="sounds/bg-music.mp3" type="audio/mpeg">
+</audio>
+<audio id="sfxClick" preload="auto">
+  <source src="sounds/click.mp3" type="audio/mpeg">
+</audio>
+<audio id="sfxCorrect" preload="auto">
+  <source src="sounds/correct.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ---------- ALL YOUR EXISTING JAVASCRIPT – UNCHANGED ----------
+let bgMusic = document.getElementById('bgMusic');
+let sfxClick = document.getElementById('sfxClick');
+let sfxCorrect = document.getElementById('sfxCorrect');
+let isMuted = false;
+let audioInitialized = false;
+let musicVolume = 0.7;
+
+const muteBtn = document.getElementById('muteToggle');
+muteBtn.addEventListener('click', ()=>{
+  if (isMuted) {
+    bgMusic.volume = musicVolume;
+    sfxClick.volume = 1.0;
+    sfxCorrect.volume = 1.0;
+    muteBtn.innerText = '🔊';
+    isMuted = false;
+  } else {
+    bgMusic.volume = 0.0;
+    sfxClick.volume = 0.0;
+    sfxCorrect.volume = 0.0;
+    muteBtn.innerText = '🔇';
+    isMuted = true;
+  }
+});
+
+function setMusicVolume(val) {
+  musicVolume = val / 100;
+  if (!isMuted) bgMusic.volume = musicVolume;
+}
+
+function initAudio() {
+  if (audioInitialized) return;
+  audioInitialized = true;
+  bgMusic.volume = musicVolume;
+  bgMusic.play().catch(e => console.log("Audio play requires user interaction", e));
+}
+
+function playSfx(type) {
+  if (!audioInitialized) initAudio();
+  if (isMuted) return;
+  let sfx = (type === 'correct') ? sfxCorrect : sfxClick;
+  if (sfx) {
+    sfx.currentTime = 0;
+    sfx.play().catch(e => {});
+  }
+}
+
+function showOptionsPanel() {
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("optionsPanel").style.display = "block";
+}
+function hideOptionsPanel() {
+  document.getElementById("optionsPanel").style.display = "none";
+  document.getElementById("menu").style.display = "block";
+}
+
+const questions = [
+  { q:"1. Sino ang pangunahing tauhan sa Alamat ng Pinya?", options:["Maria","Pina","Rosa","Ana"], answer:1 },
+  { q:"2. Ano ang ugali ni Pina?", options:["Masipag","Mabait","Tamad","Matulungin"], answer:2 },
+  { q:"3. Sino ang nanay ni Pina?", options:["Aling Rosa","Aling Maria","Aling Juana","Aling Nena"], answer:0 },
+  { q:"4. Ano ang ipinahanap ng nanay ni Pina?", options:["Walis","Sandok at kalan","Plato","Tubig"], answer:1 },
+  { q:"5. Ano ang madalas sabihin ni Pina?", options:["Hindi ko makita","Hindi ko alam","Ayoko","Mamaya na"], answer:0 },
+  { q:"6. Ano ang sinabi ng nanay ni Pina dahil sa katamaran niya?", options:["Magtrabaho ka","Mag-aral ka","Sana magkaroon ka ng maraming mata","Sana maging mabait ka"], answer:2 },
+  { q:"7. Ano ang nangyari kay Pina?", options:["Nawala","Naging puno","Naging ibon","Umalis"], answer:0 },
+  { q:"8. Ano ang nakita ng nanay ni Pina sa bakuran?", options:["Mangga","Pinya","Saging","Papaya"], answer:1 },
+  { q:"9. Bakit maraming mata ang pinya?", options:["Magic","Ito si Pina","Sumpa","Dahil sa halaman"], answer:1 },
+  { q:"10. Ano ang aral ng kwento?", options:["Huwag maging tamad","Kumain ng prutas","Maglaro palagi","Matulog palagi"], answer:0 }
+];
+
+let current = 0, score = 0, time = 10, timer;
+const slides = document.getElementById("slides");
+
+function showMenu() {
+  clearInterval(timer);
+  document.getElementById("optionsPanel").style.display = "none";
+  document.getElementById("menu").style.display = "block";
+  document.querySelector(".progress-bar").style.display = "none";
+  document.getElementById("timer").style.display = "none";
+  document.getElementById("slides").style.display = "none";
+  document.getElementById("result").style.display = "none";
+  current = 0; score = 0;
+  document.getElementById("progress").style.width = "0%";
+}
+
+function startNewGame() {
+  clearInterval(timer);
+  document.getElementById("optionsPanel").style.display = "none";
+  document.getElementById("menu").style.display = "none";
+  document.querySelector(".progress-bar").style.display = "block";
+  document.getElementById("timer").style.display = "block";
+  document.getElementById("slides").style.display = "block";
+  document.getElementById("result").style.display = "none";
+  current = 0; score = 0; time = 10;
+  document.getElementById("progress").style.width = "0%";
+  startQuiz();
+}
+
+function quitGame() {
+  if (confirm("Are you sure you want to quit? The tab will close.")) {
+    window.close();
+    setTimeout(() => alert("Unable to close tab automatically. Please close it manually."), 100);
+  }
+}
+
+function startQuiz() { showQuestion(); }
+
+function showQuestion() {
+  clearInterval(timer);
+  if (current >= questions.length) { showScore(); return; }
+  const q = questions[current];
+  slides.innerHTML = `<div class="slide active"><div class="question">${q.q}</div>
+    <div class="option red" onclick="playSfx('click'); selectAnswer(0)">A. ${q.options[0]}</div>
+    <div class="option blue" onclick="playSfx('click'); selectAnswer(1)">B. ${q.options[1]}</div>
+    <div class="option yellow" onclick="playSfx('click'); selectAnswer(2)">C. ${q.options[2]}</div>
+    <div class="option green" onclick="playSfx('click'); selectAnswer(3)">D. ${q.options[3]}</div></div>`;
+  updateProgress();
+  time = 10;
+  document.getElementById("timer").innerText = "Time: " + time;
+  timer = setInterval(() => {
+    time--;
+    document.getElementById("timer").innerText = "Time: " + time;
+    if (time <= 0) { current++; showQuestion(); }
+  }, 1000);
+}
+
+function selectAnswer(choice) {
+  if (choice === questions[current].answer) { score++; playSfx('correct'); }
+  current++;
+  showQuestion();
+}
+
+function updateProgress() {
+  document.getElementById("progress").style.width = ((current / questions.length) * 100) + "%";
+}
+
+function showScore() {
+  clearInterval(timer);
+  slides.innerHTML = "";
+  document.getElementById("slides").style.display = "none";
+  document.getElementById("timer").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").innerHTML = `🎉 Your Score: ${score} / ${questions.length}<br><br><button onclick='playSfx("click"); showMenu()'>🍍 MAIN MENU 🍍</button>`;
+}
+
+window.onload = function() {
+  setTimeout(() => {
+    document.getElementById("loader").style.display = "none";
+    showMenu();
+  }, 2500);
+  document.body.addEventListener('click', function firstClick() {
+    initAudio();
+    document.body.removeEventListener('click', firstClick);
+  }, { once: true });
+};
+</script>
+</body>
+</html>
